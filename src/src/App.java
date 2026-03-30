@@ -1,24 +1,41 @@
 import java.util.*;
 public class App {
-    public static void main(String[] args){
-        int[] a={80,20,50};
-
-        for(int i=0;i<a.length-1;i++)
-            for(int j=0;j<a.length-i-1;j++)
-                if(a[j]>a[j+1]){
-                    int t=a[j];a[j]=a[j+1];a[j+1]=t;
-                }
-
-        for(int x:a) System.out.print(x+" ");
-
-        for(int i=1;i<a.length;i++){
-            int key=a[i],j=i-1;
-            while(j>=0 && a[j]<key){
-                a[j+1]=a[j];j--;
-            }
-            a[j+1]=key;
+    static void merge(int[] a,int l,int m,int r){
+        int[] t=new int[r-l+1];
+        int i=l,j=m+1,k=0;
+        while(i<=m && j<=r)
+            t[k++]=(a[i]<a[j])?a[i++]:a[j++];
+        while(i<=m) t[k++]=a[i++];
+        while(j<=r) t[k++]=a[j++];
+        for(i=l;i<=r;i++) a[i]=t[i-l];
+    }
+    static void ms(int[] a,int l,int r){
+        if(l<r){
+            int m=(l+r)/2;
+            ms(a,l,m);ms(a,m+1,r);
+            merge(a,l,m,r);
         }
-
+    }
+    static int part(int[] a,int l,int r){
+        int p=a[r],i=l-1;
+        for(int j=l;j<r;j++)
+            if(a[j]>p){
+                i++;int t=a[i];a[i]=a[j];a[j]=t;
+            }
+        int t=a[i+1];a[i+1]=a[r];a[r]=t;
+        return i+1;
+    }
+    static void qs(int[] a,int l,int r){
+        if(l<r){
+            int p=part(a,l,r);
+            qs(a,l,p-1);qs(a,p+1,r);
+        }
+    }
+    public static void main(String[] args){
+        int[] a={500,100,300};
+        ms(a,0,a.length-1);
+        for(int x:a) System.out.print(x+" ");
+        qs(a,0,a.length-1);
         System.out.println();
         for(int x:a) System.out.print(x+" ");
     }
